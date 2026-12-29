@@ -4,13 +4,14 @@
 
 When you change a prompt, a model, or what your retriever returns, you need a way to check how the answers changed. OpenLLM Monitor gives you a baseline you can run on the same examples before and after a change. Pass in a question, the generated answer, and any reference answer or retrieved context you have. The SDK returns scores and tells you which checks ran.
 
-[Quickstart](#quickstart) · [Evaluation scores](#evaluation-scores) · [Roadmap](#roadmap) · [Contributing](CONTRIBUTING.md) · [Release notes](CHANGELOG.md)
+[Quickstart](#quickstart) · [Evaluation scores](#evaluation-scores) · [Semantic evaluation](#optional-semantic-evaluation) · [Roadmap](#roadmap) · [Contributing](CONTRIBUTING.md) · [Release notes](CHANGELOG.md)
 
 ## What you can do today
 
 - **Check answer quality.** Score an answer against a reference, measure overlap with the question, and see how much of the answer's wording appears in the retrieved context.
 - **Use evaluation in a test or script.** Apply the same threshold to each required score and get a result of `passed`, `failed`, or `inconclusive`.
-- **Run on your machine.** Use Python 3.11 or newer. After installation, scoring needs no API key, model download, or network connection.
+- **Compare meaning and inspect evidence.** Opt in to local models to compare an answer with a reference and see which supplied passages support or contradict individual claims.
+- **Run on your machine.** Use Python 3.11 or newer. The base installation scores text without API keys, model downloads, or a network connection.
 
 These first metrics use word overlap. They help surface cases to review, including words absent from the context. Paraphrases can score poorly, and contradictions can score well.
 
@@ -56,12 +57,25 @@ All scores use the range 0 to 1. A pass requires usable context and a reference 
 
 For worked examples, the architecture diagram, and interview questions, see the [core evaluation guide](docs/core-evaluation.md).
 
+## Optional semantic evaluation
+
+Install the semantic extra and run the side-by-side example on CPU.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install ".[semantic]"
+.\.venv\Scripts\python.exe examples\compare_evaluators.py
+```
+
+`SemanticEvaluator().evaluate(input)` accepts the same `EvaluationInput` as the lexical evaluator. It reports cosine similarity to a reference answer and passage-level grounding findings when context is available. The first model-backed run downloads public model weights. Evaluation runs locally without an API key, and the weights can be reused from cache.
+
+The risk estimate is the share of candidate claims with contradictory or insufficient evidence. Abbreviations can split a claim across sentences, and a contradiction among the selected passages takes precedence. See the [semantic evaluation guide](docs/semantic-evaluation.md) for model choices, offline use, and limitations.
+
 ## Roadmap
 
 | Version | Status | What developers will be able to do |
 | --- | --- | --- |
 | `0.1.0` | Available in this repository | Score answers with a local Python SDK and check them against a threshold. |
-| `0.2.0` | Planned | Evaluate answer meaning and check support for claims in retrieved text with optional models. |
+| `0.2.0` | Available in this repository | Compare answer meaning and check support for claims in retrieved text with optional models. |
 | `0.3.0` | Planned | Compare models on the same dataset, measure latency and token use, and export benchmark results. |
 | `0.4.0` | Planned | Track experiments, traces, token use, and estimated costs over time, with PostgreSQL persistence. |
 | `0.5.0` | Planned | Run evaluations through an API and explore scores, latency, costs, and history in a dashboard. |

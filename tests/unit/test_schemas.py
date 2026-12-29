@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from openllm_monitor import EvaluationInput
+from openllm_monitor import EvaluationInput, EvaluationResult
 
 
 @pytest.mark.parametrize(
@@ -27,3 +27,13 @@ def test_missing_evidence_defaults_to_none() -> None:
 
     assert evaluation_input.context is None
     assert evaluation_input.expected_answer is None
+
+
+def test_lexical_skips_must_match_unavailable_scores() -> None:
+    with pytest.raises(ValidationError, match="Skipped metrics"):
+        EvaluationResult(
+            scores={"correctness": None, "relevance": 0.0},
+            skipped={"relevance": "Missing reference."},
+            threshold=0.7,
+            status="inconclusive",
+        )

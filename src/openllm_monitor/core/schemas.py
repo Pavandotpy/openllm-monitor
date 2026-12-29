@@ -1,8 +1,8 @@
 """Validated inputs and results shared by evaluation clients."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 Score = Annotated[float, Field(strict=True, ge=0.0, le=1.0, allow_inf_nan=False)]
 MetricName = Literal["correctness", "relevance", "faithfulness", "hallucination_risk"]
@@ -42,6 +42,14 @@ class EvaluationResult(BaseModel):
     skipped: dict[MetricName, str]
     threshold: Score
     status: EvaluationStatus
+
+    @model_validator(mode="after")
+    def _check_skipped_scores(self) -> Self:
+        unavailable = {name for name, score in self.scores.items() if score is None}
+        if self.skipped.keys() != unavailable:
+            msg = "Skipped metrics must match the scores that are unavailable."
+            raise ValueError(msg)
+        return self
 
     @property
     def passed(self) -> bool:
