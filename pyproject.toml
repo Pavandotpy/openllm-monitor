@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "openllm-monitor"
-version = "0.1.0"
+version = "0.2.0"
 description = "Deterministic evaluation tools for LLM and RAG applications."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -14,6 +14,7 @@ dependencies = ["pydantic>=2.7,<3"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10", "ruff>=0.11,<1"]
+semantic = ["sentence-transformers>=5.2,<6", "sentencepiece>=0.2,<0.3"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -24,6 +25,7 @@ openllm_monitor = ["py.typed"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["--import-mode=importlib", "--strict-config", "--strict-markers"]
+markers = ["semantic_model: uses the optional real semantic models"]
 
 [tool.ruff]
 target-version = "py311"
