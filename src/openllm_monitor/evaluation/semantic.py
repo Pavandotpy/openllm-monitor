@@ -90,7 +90,7 @@ class SemanticEvaluator:
         """Run checks with usable inputs and report why other checks were skipped."""
         answer = evaluation_input.answer.strip()
         reference = (evaluation_input.expected_answer or "").strip()
-        claims = _sentences(answer)
+        claims = list(dict.fromkeys(_sentences(answer)))
         passages = _sentences(evaluation_input.context or "")
 
         skipped: dict[Literal["reference_similarity", "grounding"], str] = {}
@@ -161,6 +161,8 @@ class SemanticEvaluator:
 
         findings: list[ClaimFinding] = []
         for offset in range(0, len(pairs), width):
+            # Any contradiction among the selected passages takes precedence.
+            # Within a verdict, max keeps the first passage in similarity order.
             best = max(
                 range(offset, offset + width),
                 key=lambda index: _PRIORITY[verdicts[index]],

@@ -26,7 +26,7 @@ The models in `core/schemas.py` use Pydantic to validate strings and reject unkn
 - **Faithfulness** measures answer token coverage in the context. All tokens from “mars has oceans” appear in “mars no longer has oceans,” so the score is `1.0` despite the change in meaning.
 - **Hallucination risk** is the share of answer tokens absent from the context. It inherits the limitations of faithfulness. Rephrasing can raise the estimate, and contradictions can leave it at zero. It is unavailable when either the answer or context has no tokens.
 
-Optional embedding similarity can help with paraphrases in a later milestone. Judging whether evidence supports a claim also requires handling meaning and contradictions, which lexical or embedding similarity alone cannot establish.
+Tokenization splits contractions such as `don't` into `don` and `t`. The [optional semantic evaluator](semantic-evaluation.md) handles similarity and evidence support as separate checks. Similarity can help identify paraphrases but does not establish that evidence supports a claim.
 
 ## Outcome policy
 

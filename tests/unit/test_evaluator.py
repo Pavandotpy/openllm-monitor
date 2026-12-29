@@ -33,6 +33,7 @@ def test_complete_evidence_passes_at_inclusive_threshold(
     assert result.passed is True
     assert result.skipped == {}
     assert result.threshold == 0.75
+    assert evaluator.threshold == result.threshold
     assert evaluator.evaluate(complete_input) == result
 
 

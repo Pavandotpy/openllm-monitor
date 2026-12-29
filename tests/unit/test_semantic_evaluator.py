@@ -57,7 +57,7 @@ def test_grounding_batches_pairs_and_reports_all_three_outcomes() -> None:
     result = SemanticEvaluator(embedder=embedder, inference=inference, top_k=1).evaluate(
         EvaluationInput(
             question="What happened?",
-            answer="The door was closed.\nThe lamp was lit. It rained.",
+            answer="The door was closed.\nThe lamp was lit. It rained. The door was closed.",
             context="The door shut. The lamp was off. The door shut.",
         )
     )
@@ -149,7 +149,12 @@ def test_invalid_top_k_is_rejected(top_k: int) -> None:
 
 @pytest.mark.parametrize(
     ("vector", "message"),
-    [([0, 0], "nonzero norm"), ([float("nan"), 1], "finite"), ([1], "same dimensions")],
+    [
+        ([0, 0], "nonzero norm"),
+        ([float("nan"), 1], "finite"),
+        ([float("inf"), 1], "finite"),
+        ([1], "same dimensions"),
+    ],
 )
 def test_invalid_embedding_is_rejected(vector: list[float], message: str) -> None:
     evaluator = SemanticEvaluator(embedder=FakeEmbedder({"Shut.": [1, 0], "Closed.": vector}))
@@ -160,10 +165,11 @@ def test_invalid_embedding_is_rejected(vector: list[float], message: str) -> Non
         )
 
 
-def test_missing_inference_labels_are_rejected() -> None:
+@pytest.mark.parametrize("labels", [(), ("entailment", "neutral"), ("invalid",)])
+def test_invalid_inference_output_is_rejected(labels: tuple[InferenceLabel, ...]) -> None:
     evaluator = SemanticEvaluator(
         embedder=FakeEmbedder({"Closed.": [1, 0]}),
-        inference=FakeInference(),
+        inference=FakeInference(labels),
     )
 
     with pytest.raises(ValueError, match="one valid label"):

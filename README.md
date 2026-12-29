@@ -68,7 +68,7 @@ Install the semantic extra and run the side-by-side example on CPU.
 
 `SemanticEvaluator().evaluate(input)` accepts the same `EvaluationInput` as the lexical evaluator. It reports cosine similarity to a reference answer and passage-level grounding findings when context is available. The first model-backed run downloads public model weights. Evaluation runs locally without an API key, and the weights can be reused from cache.
 
-The risk estimate is the share of candidate claims with contradictory or insufficient evidence. See the [semantic evaluation guide](docs/semantic-evaluation.md) for model choices, offline use, and limitations.
+The risk estimate is the share of candidate claims with contradictory or insufficient evidence. Abbreviations can split a claim across sentences, and a contradiction among the selected passages takes precedence. See the [semantic evaluation guide](docs/semantic-evaluation.md) for model choices, offline use, and limitations.
 
 ## Roadmap
 

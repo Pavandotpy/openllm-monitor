@@ -24,6 +24,11 @@ class Evaluator:
         """Set a minimum in [0, 1] for each required score."""
         self._threshold = _THRESHOLD.validate_python(threshold)
 
+    @property
+    def threshold(self) -> float:
+        """Return the minimum score required for each check to pass."""
+        return self._threshold
+
     def evaluate(self, evaluation_input: EvaluationInput) -> EvaluationResult:
         """Evaluate all available checks and report their scores and overall status."""
         question = tokenize(evaluation_input.question)

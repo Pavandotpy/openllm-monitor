@@ -13,7 +13,7 @@ license-files = ["LICENSE"]
 dependencies = ["pydantic>=2.7,<3"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8,<10", "ruff>=0.11,<1"]
+dev = ["mypy>=1.15,<3", "pytest>=8,<10", "ruff>=0.11,<1"]
 semantic = ["sentence-transformers>=5.2,<6", "sentencepiece>=0.2,<0.3"]
 
 [tool.setuptools.packages.find]
@@ -32,4 +32,13 @@ target-version = "py311"
 line-length = 100
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP"]
+select = ["E", "F", "I", "UP", "B", "SIM", "TC", "PT"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+
+[[tool.mypy.overrides]]
+module = ["sentence_transformers", "sentence_transformers.*"]
+follow_imports = "skip"
+ignore_missing_imports = true

@@ -5,6 +5,7 @@
 - Added a local `SemanticEvaluator` that accepts the existing `EvaluationInput` and reports reference cosine similarity.
 - Added sentence-level grounding with ranked context passages, support and contradiction labels, and an evidence-gap estimate.
 - Added the optional `semantic` install extra, a CPU example comparing the two evaluators, and an opt-in real-model smoke test.
+- Added strict validation for semantic results, guards for malformed inference output, and static type checks for the SDK.
 
 The default lexical evaluator keeps its existing API and threshold rules. See the [semantic evaluation guide](docs/semantic-evaluation.md) for the model and evidence assumptions.
 
